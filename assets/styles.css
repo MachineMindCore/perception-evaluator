@@ -381,7 +381,8 @@ textarea:focus-visible {
 
 .scale-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 0.4rem;
 }
 .scale-item { position: relative; display: block; cursor: pointer; }
@@ -416,45 +417,17 @@ textarea:focus-visible {
 .scale-item input:focus-visible + span { outline: 3px solid #a9b8ff; outline-offset: 2px; }
 
 .scale-legend {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-.scale-legend span:nth-child(2) { text-align: center; }
-.scale-legend span:nth-child(3) { text-align: right; }
-
-.likert { display: grid; gap: 0.45rem; }
-.likert-item {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.62rem 0.85rem;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.95rem;
-  line-height: 1.35;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
 }
-.likert-item input {
-  width: 1.08rem;
-  height: 1.08rem;
-  margin: 0;
-  flex: none;
-  accent-color: var(--brand);
-}
-.likert-item:hover { border-color: #b7c3ea; background: #f8faff; }
-.likert-item:has(input:checked) {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  font-weight: 600;
-  color: #1b2a7a;
-}
-.likert-item:has(input:focus-visible) { outline: 3px solid #a9b8ff; outline-offset: 2px; }
+.scale-legend span:last-child { margin-left: auto; text-align: right; }
 
 /* ---------- Estados / cierre ---------- */
 

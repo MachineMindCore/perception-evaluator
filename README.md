@@ -14,7 +14,7 @@ Webapp estática (HTML/CSS/JS, sin backend propio) para un estudio sobre **perce
 1. **Consentimiento** informado (checkbox obligatorio).
 2. **Datos demográficos** suministrados por el evaluado: nombre, país y edad.
 3. **Práctica** opcional (1 tweet de práctica; no se guarda).
-4. **Prueba**: 10 tweets elegidos al azar sin repetición de un banco mayor, en orden aleatorio con semilla reproducible.
+4. **Prueba**: `tweetsPerSession` tweets elegidos al azar sin repetición de un banco mayor, en orden aleatorio con semilla reproducible. Ahora está en **1 tweet** para iterar rápido; para el estudio final cambiarlo a 10 (o al valor que corresponda).
    - **Lectura**: se muestra el tweet y se mide el tiempo hasta «Ya lo leí» (`read_ms`, con pausa si la pestaña queda oculta).
    - **Valoración**: sentimiento percibido (escala −3 a +3), acuerdo con la afirmación (Likert 1–5) y estimación opcional del tiempo de lectura en segundos.
 5. **Cierre**: la sesión queda en `localStorage` (recuperable si se recarga), en el archivo local del navegador (`results.html`) y, si configurás el endpoint, se envía a **Google Apps Script** (hoja de cálculo + JSON en Drive). Siempre se puede descargar en JSON y CSV.
@@ -39,7 +39,7 @@ Todo se ajusta en [`js/config.js`](./js/config.js):
 |---|---|
 | `study.title`, `subtitle`, `description`, `contactEmail`, `estimatedMinutes` | Textos de portada, consentimiento y correo de contacto |
 | `tweetsUrl` | Ruta del banco (`./data/tweets.json`) |
-| `tweetsPerSession` | Cantidad de tweets por sesión (10) |
+| `tweetsPerSession` | Cantidad de tweets por sesión (ahora **1** para iterar; 10 para el estudio final) |
 | `practice` | Activar/desactivar práctica y texto de la misma |
 | `demographics.minAge`, `maxAge` | Rango de edad admitido |
 | `scales.sentiment`, `scales.agreement` | Extremos de las escalas |
@@ -66,7 +66,7 @@ La API gratuita de X no permite leer búsquedas de forma práctica y el acceso a
 3. Marcá **Inactivo** para excluir un tweet sin borrarlo. Los tweets marcados **Demo** sirven de ejemplo y no deberían quedar activos en un estudio real.
 4. **Descargar tweets.json** y reemplazar `data/tweets.json` en el repo (`git commit` + `git push`). El borrador queda en `localStorage` hasta que publiques.
 
-El banco admite importar/exportar JSON, editar y eliminar. Reglas: al menos 10 tweets activos, IDs únicos y texto obligatorio. Si el banco tiene exactamente 10 activos, la aleatoriedad será solo del orden; con 30–60 activos cada evaluado ve un subconjunto distinto.
+El banco admite importar/exportar JSON, editar y eliminar. Reglas: al menos tantos tweets activos como `tweetsPerSession` (hoy 1), IDs únicos y texto obligatorio. Si el banco tiene exactamente esa cantidad de activos, la aleatoriedad es la del orden (o del único tweet si es 1); con 30–60 activos y 10 por sesión, cada evaluado ve un subconjunto distinto.
 
 ## Datos que se guardan
 
@@ -88,13 +88,13 @@ Cada elemento de `responses`:
 
 | Campo | Descripción |
 |---|---|
-| `tweet_id`, `position` | Tweet mostrado y posición (1–10) |
+| `tweet_id`, `position` | Tweet mostrado y posición (1..N; con la configuración actual de 1 tweet, siempre 1) |
 | `shown_at`, `read_done_at`, `answer_done_at` | Marcas de tiempo ISO |
 | `read_ms` | **Tiempo de lectura**: ms con la pestaña visible entre que el tweet se pinta y se pulsa «Ya lo leí» |
 | `hidden_ms` | ms con la pestaña oculta durante la lectura (se excluyen de `read_ms`) |
 | `answer_ms` | ms entre que aparecen las preguntas y se envía la valoración |
-| `sentiment` | Entero de −3 (muy negativo) a +3 (muy positivo) |
-| `agreement` | Entero de 1 (muy en desacuerdo) a 5 (muy de acuerdo) |
+| `sentiment` | Entero de −3 (muy negativo) a +3 (muy positivo); se muestra como fila de 7 opciones con los extremos en negrita |
+| `agreement` | Entero de 1 (muy en desacuerdo) a 5 (muy de acuerdo); misma fila de opciones que el sentimiento, con los extremos en negrita |
 | `perceived_duration_s` | Segundos estimados por el evaluado, o `null` si lo dejó vacío |
 
 ### Exportación CSV

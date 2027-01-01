@@ -1,7 +1,8 @@
 import { escapeHtml, downloadFile } from './store.js';
+import { CONFIG } from './config.js';
 
 const DRAFT_KEY = 'pe.collector.v1';
-const MIN_ACTIVE = 10;
+const MIN_ACTIVE = Number(CONFIG.tweetsPerSession) || 1;
 
 const $ = (id) => document.getElementById(id);
 
@@ -90,7 +91,8 @@ function renderWarnings() {
     warnings.push(`<p class="notice error">Hay IDs repetidos: ${escapeHtml([...duplicates].join(', '))}. Corregilos antes de exportar.</p>`);
   }
   if (active.length < MIN_ACTIVE) {
-    warnings.push(`<p class="notice error">Para la prueba se necesitan al menos ${MIN_ACTIVE} tweets activos y hay ${active.length}.</p>`);
+    const needed = MIN_ACTIVE === 1 ? '1 tweet activo' : `${MIN_ACTIVE} tweets activos`;
+    warnings.push(`<p class="notice error">Para la prueba se necesita${MIN_ACTIVE === 1 ? '' : 'n'} al menos ${needed} y hay ${active.length}.</p>`);
   }
   if (demoActive > 0) {
     warnings.push(`<p class="notice warn">Hay ${demoActive} tweets marcados como <strong>demo</strong> entre los activos. Reemplazalos por tweets reales antes de aplicar el estudio.</p>`);
@@ -108,7 +110,7 @@ function renderStats() {
     <div class="stat"><strong>${tweets.length}</strong>Total</div>
     <div class="stat"><strong>${active.length}</strong>Activos</div>
     <div class="stat"><strong>${demo}</strong>Demo</div>
-    <div class="stat"><strong>${new Set(active.map((t) => t.id)).size}/${MIN_ACTIVE}</strong>Mínimo activos</div>`;
+    <div class="stat"><strong>${new Set(active.map((t) => t.id)).size}/${MIN_ACTIVE}</strong>Activos / requeridos</div>`;
 }
 
 function renderTable() {

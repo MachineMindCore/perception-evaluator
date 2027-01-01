@@ -44,6 +44,10 @@ const AGREEMENT_LABELS = {
 
 const nowIso = () => new Date().toISOString();
 
+function tweetsLabel(n) {
+  return `${n} ${n === 1 ? 'tweet' : 'tweets'}`;
+}
+
 function collectDevice() {
   let timezone = '';
   try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* noop */ }
@@ -84,7 +88,7 @@ async function loadPool() {
     const tweets = (Array.isArray(data.tweets) ? data.tweets : [])
       .filter((t) => t && t.active !== false && t.id !== undefined && t.id !== null && String(t.id).trim() !== '' && t.text);
     if (tweets.length < TOTAL) {
-      throw new Error(`El banco tiene ${tweets.length} tweets activos y se necesitan al menos ${TOTAL}.`);
+      throw new Error(`El banco tiene ${tweetsLabel(tweets.length)} activos y se necesitan al menos ${tweetsLabel(TOTAL)}.`);
     }
     pool = {
       tweets,
@@ -188,7 +192,7 @@ function showWelcome() {
         <p>${escapeHtml(s.description)}</p>
         <ul class="checklist">
           <li>Duración aproximada: <strong>${escapeHtml(String(s.estimatedMinutes))} minutos</strong>.</li>
-          <li>Leerás <strong>${TOTAL} tweets</strong>, uno por uno, y responderás preguntas breves sobre cada uno.</li>
+          <li>Leerás <strong>${escapeHtml(tweetsLabel(TOTAL))}</strong>, uno por uno, y responderás preguntas breves sobre cada uno.</li>
           <li>Tu participación es <strong>voluntaria</strong> y podés abandonar en cualquier momento.</li>
           <li>Los datos se usan únicamente con fines de investigación y no se comparten con terceros.</li>
         </ul>
@@ -306,7 +310,7 @@ function showInstructions() {
       <p class="eyebrow">Paso 2 de 2</p>
       <h1>Instrucciones</h1>
       <ol class="instructions">
-        <li>Vas a ver <strong>${TOTAL} tweets</strong>, de a uno por vez y en orden aleatorio.</li>
+        <li>Vas a ver <strong>${escapeHtml(tweetsLabel(TOTAL))}</strong>, de a uno por vez y en orden aleatorio.</li>
         <li>Leé cada tweet con atención y a tu ritmo. Cuando termines, presioná <strong>«Ya lo leí»</strong>.</li>
         <li>Recién entonces aparecerán las preguntas: qué sentimiento transmite el tweet y qué tan de acuerdo estás con su afirmación.</li>
         <li>No hay respuestas correctas o incorrectas. Respondé con sinceridad y sin volver atrás.</li>
@@ -449,9 +453,9 @@ function buildAgreementScale() {
   for (let v = min; v <= max; v++) {
     const label = AGREEMENT_LABELS[v] || String(v);
     parts.push(`
-      <label class="likert-item">
-        <input type="radio" name="agreement" value="${v}" required>
-        <span>${escapeHtml(label)}</span>
+      <label class="scale-item">
+        <input type="radio" name="agreement" value="${v}" aria-label="${escapeHtml(label)}" required>
+        <span aria-hidden="true">${v}</span>
       </label>`);
   }
   return parts.join('');
@@ -485,13 +489,16 @@ function showRate() {
           <legend>¿Qué sentimiento transmite este tweet?</legend>
           <div class="scale-row">${buildSentimentScale()}</div>
           <div class="scale-legend" aria-hidden="true">
-            <span>Muy negativo</span><span>Neutral</span><span>Muy positivo</span>
+            <span>Muy negativo</span><span>Muy positivo</span>
           </div>
         </fieldset>
 
         <fieldset class="question">
           <legend>¿Qué tan de acuerdo estás con la afirmación del tweet?</legend>
-          <div class="likert">${buildAgreementScale()}</div>
+          <div class="scale-row">${buildAgreementScale()}</div>
+          <div class="scale-legend" aria-hidden="true">
+            <span>Muy en desacuerdo</span><span>Muy de acuerdo</span>
+          </div>
         </fieldset>
 
         ${perceived.enabled ? `
@@ -641,7 +648,7 @@ function showComplete() {
     <section class="card complete">
       <div class="check" aria-hidden="true">✓</div>
       <h1>¡Listo!</h1>
-      <p class="lead">Completaste la evaluación de los ${answers} tweets.</p>
+      <p class="lead">Completaste la evaluación de ${escapeHtml(tweetsLabel(answers))}.</p>
       <dl class="summary">
         <div><dt>Tiempo total</dt><dd>${escapeHtml(formatDuration(s.timing && s.timing.total_ms))}</dd></div>
         <div><dt>Código de sesión</dt><dd><code>${escapeHtml(shortId)}</code></dd></div>

@@ -13,8 +13,9 @@ export const CONFIG = {
   // Banco de tweets (relativo a la raíz del sitio)
   tweetsUrl: './data/tweets.json',
 
-  // Cantidad de tweets por sesión (se eligen al azar sin repetición)
-  tweetsPerSession: 10,
+  // Cantidad de tweets por sesión (se eligen al azar sin repetición).
+  // 1 por ahora para iterar rápido; poner 10 (o el valor del estudio) antes de aplicar.
+  tweetsPerSession: 1,
 
   // Ejercicio de práctica antes de los tweets reales (no se guarda)
   practice: {

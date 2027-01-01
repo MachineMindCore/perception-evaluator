@@ -13,7 +13,8 @@ Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweet
 | Sentimiento | Escala ordinal de 7 puntos: −3 (muy negativo) a +3 (muy positivo) | `CONFIG.scales.sentiment` |
 | Acuerdo | Likert de 5 puntos: 1 (muy en desacuerdo) a 5 (muy de acuerdo) | `CONFIG.scales.agreement` |
 | Percepción temporal | Tiempo objetivo de lectura (`read_ms`, pausado si la pestaña se oculta) + estimación subjetiva opcional en segundos | `CONFIG.scales.perceivedDuration` |
-| Estímulos | 10 tweets al azar sin repetición desde `data/tweets.json`; semilla y selección guardadas | `CONFIG.tweetsPerSession` |
+| Estímulos | 1 tweet al azar desde `data/tweets.json` por ahora (para iterar rápido); el objetivo del estudio es 10 tweets al azar sin repetición; semilla y selección guardadas siempre | `CONFIG.tweetsPerSession` |
+| Selectores de valoración | Sentimiento y acuerdo usan la misma fila de opciones (7 y 5 casillas); las categorías extremas se muestran en negrita debajo de cada escala | `js/app.js`, `assets/styles.css` |
 | Práctica | 1 tweet de práctica antes de la prueba (no se guarda en `responses`) | `CONFIG.practice` |
 | Demografía | Nombre obligatorio, país en lista, edad entera 18–99 | `CONFIG.demographics` |
 | Recolección de tweets | Herramienta estática `collector.html` + banco demo de 24 tweets para reemplazar | `data/tweets.json` |
@@ -32,17 +33,18 @@ Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweet
   - App: https://machinemindcore.github.io/perception-evaluator/
   - Recolector: https://machinemindcore.github.io/perception-evaluator/collector.html
   - Resultados locales: https://machinemindcore.github.io/perception-evaluator/results.html
-- [ ] **Pendiente del investigador**: reemplazar los tweets demo por reales con el recolector, configurar `contactEmail`, consentimiento definitivo, endpoint de Apps Script (opcional) y hacer una prueba piloto.
+- [ ] **Pendiente del investigador**: reemplazar los tweets demo por reales con el recolector, configurar `contactEmail`, consentimiento definitivo, endpoint de Apps Script (opcional), volver `tweetsPerSession` a 10 para el estudio final y hacer una prueba piloto.
 
 ## Verificación realizada
 
-- Flujo completo en navegador (consentimiento → demografía → práctica → 10 tweets → cierre) con asignación aleatoria de 10 de 24 y respuestas registradas.
+- Flujo completo en navegador (consentimiento → demografía → práctica → 10 tweets → cierre) con asignación aleatoria de 10 de 24 y respuestas registradas (versión inicial; luego se configuró 1 tweet por sesión para iterar).
 - Reanudación tras recargar a mitad de la prueba conservando las respuestas previas.
 - Exportación CSV/JSON desde `results.html`: 10 filas, 26 columnas, BOM UTF-8 y nombres con tildes correctos.
 - Recolector: carga del banco, alta de tweet, validación de texto obligatorio, detección de ID duplicado y descarga de `tweets.json`.
 - Envío a endpoint simulado (POST `text/plain` → JSON `{ok:true}`): estado `ok` en sesión y archivo local; payload con 10 respuestas.
 - Sintaxis de `apps-script/Code.gs` validada en motor JS; la ejecución real en Google Apps Script queda sujeta a la cuenta del investigador.
 - Sitio publicado verificado por HTTPS (200 en app, recolector, resultados y `data/tweets.json`).
+- Iteración posterior verificada: `tweetsPerSession = 1` (práctica + 1 tweet real, etiquetas «1 tweet», botón «Finalizar»), asignación de 1 tweet, y escalas de sentimiento (7 casillas) y acuerdo (5 casillas) con el mismo componente visual y extremos en negrita (`Muy negativo`/`Muy positivo`, `Muy en desacuerdo`/`Muy de acuerdo`).
 
 ## Flujo de datos
 

@@ -1,0 +1,67 @@
+# Plan de ejecución · Percepción de tweets
+
+## Objetivo
+
+Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweets aleatorios, registrando una sesión independiente por evaluado con: datos demográficos (nombre, país, edad), tiempos de lectura, sentimiento percibido y acuerdo con la afirmación. Los datos deben poder exportarse para un paper, usando la menor infraestructura posible fuera de GitHub.
+
+## Decisiones tomadas (valores por defecto al no haber respuestas cerradas)
+
+| Tema | Decisión | Dónde se cambia |
+|---|---|---|
+| Idioma | Interfaz y banco demo en español | `js/config.js` / `data/tweets.json` |
+| Almacenamiento | Modo descarga JSON/CSV + archivo local por defecto; integración opcional con Google Apps Script (Sheet + JSON en Drive) | `CONFIG.storage` |
+| Sentimiento | Escala ordinal de 7 puntos: −3 (muy negativo) a +3 (muy positivo) | `CONFIG.scales.sentiment` |
+| Acuerdo | Likert de 5 puntos: 1 (muy en desacuerdo) a 5 (muy de acuerdo) | `CONFIG.scales.agreement` |
+| Percepción temporal | Tiempo objetivo de lectura (`read_ms`, pausado si la pestaña se oculta) + estimación subjetiva opcional en segundos | `CONFIG.scales.perceivedDuration` |
+| Estímulos | 10 tweets al azar sin repetición desde `data/tweets.json`; semilla y selección guardadas | `CONFIG.tweetsPerSession` |
+| Práctica | 1 tweet de práctica antes de la prueba (no se guarda en `responses`) | `CONFIG.practice` |
+| Demografía | Nombre obligatorio, país en lista, edad entera 18–99 | `CONFIG.demographics` |
+| Recolección de tweets | Herramienta estática `collector.html` + banco demo de 24 tweets para reemplazar | `data/tweets.json` |
+| Issues de GitHub | Descartado por exposición de token / complejidad; se eligió Apps Script | — |
+
+## Fases
+
+- [x] **Fase 0 · Entorno**: verificar `gh`, git y Python; repo local vacío.
+- [x] **Fase 1 · Estructura y banco**: `data/tweets.json` con 24 tweets demo originales y etiquetados; `js/config.js`, `js/countries.js`.
+- [x] **Fase 2 · App evaluadora**: consentimiento → demografía → instrucciones → práctica → 10 rondas lectura/valoración → cierre con envío o descarga; autoguardado y reanudación; cronómetro con pausa por visibilidad; aleatorización con semilla.
+- [x] **Fase 3 · Exportación y herramientas**: `results.html` (archivo local, importar sesiones, CSV/JSON), `collector.html` (alta/edición/importación/validación de tweets, borrador local).
+- [x] **Fase 4 · Backend opcional**: `apps-script/Code.gs` (Sheet `sesiones` + `respuestas`, JSON en Drive, idempotencia, lock, sanitización) y guía de despliegue.
+- [x] **Fase 5 · Documentación**: README con diccionario de datos, notas metodológicas, privacidad y publicación.
+- [x] **Fase 6 · Publicación**: workflow de GitHub Pages, repo creado y publicado, verificación de la URL.
+- [ ] **Pendiente del investigador**: reemplazar los tweets demo por reales con el recolector, configurar `contactEmail`, consentimiento definitivo, endpoint de Apps Script (opcional) y hacer una prueba piloto.
+
+## Flujo de datos
+
+```
+Evaluado → index.html (GitHub Pages)
+  ├─ localStorage: sesión en curso / completada (reanudación)
+  ├─ results.html: archivo local de sesiones completadas (CSV/JSON)
+  ├─ descarga directa: sesion_<uuid>.json / .csv
+  └─ (opcional) POST texto/plain → Apps Script /exec
+        ├─ Drive: sesion_<uuid>.json
+        ├─ Sheet «sesiones»: 1 fila por evaluado
+        └─ Sheet «respuestas»: 1 fila por tweet respondido
+```
+
+## Archivos
+
+```
+index.html, collector.html, results.html
+assets/styles.css, assets/favicon.svg
+js/config.js, countries.js, store.js, app.js, collector.js, results.js
+data/tweets.json
+apps-script/Code.gs, README.md
+.github/workflows/pages.yml
+README.md, PLAN.md, .gitignore
+```
+
+## Criterios de aceptación
+
+1. La app completa una sesión de principio a fin en escritorio y móvil, con datos correctos en el JSON/CSV descargado.
+2. Los 10 tweets salen aleatoriamente del banco activo, sin repetirse, y la asignación queda registrada.
+3. `read_ms` mide solo tiempo visible de lectura y `answer_ms` el tiempo de respuesta.
+4. Al recargar a mitad de sesión se retoma sin perder respuestas ya enviadas.
+5. `results.html` consolida las sesiones locales y permite exportar CSV/JSON.
+6. `collector.html` permite curar el banco y exportar un `tweets.json` que la app acepta.
+7. El script de Apps Script crea/actualiza hojas y archivos de Drive sin duplicar sesiones.
+8. GitHub Pages queda publicado y accesible por HTTPS.

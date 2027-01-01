@@ -1,0 +1,17 @@
+# Dependencias / builds (la app no requiere build)
+node_modules/
+dist/
+*.log
+
+# Datos recolectados reales: nunca subir a GitHub
+data/sessions/
+data/raw/
+*.session.json
+sesion_*.json
+sesion_*.csv
+
+# Archivos locales del sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

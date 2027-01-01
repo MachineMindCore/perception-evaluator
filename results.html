@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Resultados locales · Percepción de tweets</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="wide">
+  <main class="shell">
+    <nav class="topnav" aria-label="Herramientas">
+      <a href="./index.html">App de evaluación</a>
+      <a href="./collector.html">Recolector</a>
+      <a href="./results.html" class="active" aria-current="page">Resultados locales</a>
+    </nav>
+
+    <section class="card">
+      <p class="eyebrow">Modo laboratorio</p>
+      <h1>Resultados locales</h1>
+      <p class="lead">
+        Sesiones completadas guardadas en <strong>este navegador</strong>. Sirve si las evaluaciones se hacen en un
+        equipo compartido. Si configuraste el envío a Google Apps Script, los datos también están en tu hoja de cálculo
+        y en tu carpeta de Drive.
+      </p>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="toolbar">
+        <button id="download-json" class="btn primary small-btn" type="button">Descargar todo (JSON)</button>
+        <button id="download-csv" class="btn primary small-btn" type="button">Descargar CSV (una fila por respuesta)</button>
+        <span class="spacer"></span>
+        <label class="btn ghost small-btn" for="import-files">Importar sesiones JSON…</label>
+        <input id="import-files" type="file" accept=".json,application/json" multiple hidden>
+        <button id="clear-archive" class="btn ghost small-btn" type="button">Vaciar archivo local</button>
+      </div>
+
+      <p id="status" class="notice info" role="status" hidden></p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>País</th>
+              <th>Edad</th>
+              <th>Resp.</th>
+              <th>Tiempo total</th>
+              <th>Envío</th>
+              <th>Descargar</th>
+            </tr>
+          </thead>
+          <tbody id="session-rows"></tbody>
+        </table>
+      </div>
+      <p id="empty-list" class="empty" hidden>
+        No hay sesiones completadas en este navegador. Completá una evaluación en la app o importá archivos JSON.
+      </p>
+      <p class="muted small" style="margin-top: 0.8rem">
+        El archivo local vive en el <code>localStorage</code> de este navegador: si se limpian los datos del sitio o se usa
+        otro equipo, no aparece. Descargá el CSV/JSON antes de cerrar el estudio.
+      </p>
+    </section>
+  </main>
+  <footer class="site-footer">Las sesiones importadas se combinan solo en memoria para exportar; no se guardan en el navegador.</footer>
+  <script type="module" src="./js/results.js"></script>
+</body>
+</html>

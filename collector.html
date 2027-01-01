@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Recolector de tweets · Percepción de tweets</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="wide">
+  <main class="shell">
+    <nav class="topnav" aria-label="Herramientas">
+      <a href="./index.html">App de evaluación</a>
+      <a href="./collector.html" class="active" aria-current="page">Recolector</a>
+      <a href="./results.html">Resultados locales</a>
+    </nav>
+
+    <section class="card">
+      <p class="eyebrow">Herramienta de curación</p>
+      <h1>Recolector de tweets</h1>
+      <p class="lead">
+        Armá el banco <code>tweets.json</code> que usa la app de evaluación. Pegá cada tweet, etiquetalo y
+        descargá el archivo para reemplazar <code>data/tweets.json</code> en el repositorio.
+      </p>
+      <div class="toolbar">
+        <label class="btn ghost small-btn" for="import-file">Importar JSON…</label>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <button id="load-current" class="btn ghost small-btn" type="button">Cargar banco actual del sitio</button>
+        <span class="spacer"></span>
+        <button id="export-json" class="btn primary small-btn" type="button">Descargar tweets.json</button>
+        <button id="copy-json" class="btn ghost small-btn" type="button">Copiar JSON</button>
+      </div>
+      <p id="status" class="notice info" role="status" hidden></p>
+      <div id="warnings"></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="card panel">
+      <h2 id="form-title">Agregar tweet</h2>
+      <p class="muted">Los campos ID, autor, fecha y texto son opcionales salvo ID y texto. “Autocompletar” intenta traerlos desde el enlace de X; si falla, pegalos a mano.</p>
+      <form id="tweet-form" novalidate>
+        <div class="grid-2">
+          <label class="field span-2">
+            <span>URL del tweet</span>
+            <input id="f-url" type="url" placeholder="https://x.com/usuario/status/1234567890" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>ID del tweet</span>
+            <input id="f-id" type="text" placeholder="Se completa desde la URL" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Autor (nombre visible)</span>
+            <input id="f-author" type="text" maxlength="80" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Handle (sin @)</span>
+            <input id="f-handle" type="text" maxlength="30" placeholder="usuario" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Fecha</span>
+            <input id="f-date" type="text" placeholder="2026-03-14 o 14 mar 2026" autocomplete="off">
+          </label>
+          <label class="field span-2">
+            <span>Texto del tweet</span>
+            <textarea id="f-text" required placeholder="Pegá acá el texto exacto del tweet"></textarea>
+          </label>
+          <label class="field">
+            <span>Idioma</span>
+            <select id="f-lang">
+              <option value="es">Español</option>
+              <option value="en">Inglés</option>
+              <option value="pt">Portugués</option>
+              <option value="otro">Otro</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sentimiento de referencia (opcional)</span>
+            <select id="f-baseline">
+              <option value="">Sin etiqueta</option>
+              <option value="negative">Negativo</option>
+              <option value="neutral">Neutral</option>
+              <option value="positive">Positivo</option>
+            </select>
+          </label>
+          <label class="field span-2">
+            <span>Etiquetas (separadas por coma)</span>
+            <input id="f-tags" type="text" placeholder="política, economía" autocomplete="off">
+          </label>
+        </div>
+        <div class="toolbar" style="margin-top: 0">
+          <label class="check-inline"><input id="f-active" type="checkbox" checked> Activo (puede salir en la prueba)</label>
+          <label class="check-inline"><input id="f-demo" type="checkbox"> Es ejemplo/demo (reemplazar antes de un estudio real)</label>
+          <span class="spacer"></span>
+          <button id="autofill-btn" class="btn ghost small-btn" type="button">Autocompletar desde URL (oEmbed)</button>
+        </div>
+        <div class="toolbar">
+          <button id="save-btn" class="btn primary" type="submit">Agregar tweet</button>
+          <button id="cancel-edit" class="btn ghost" type="button" hidden>Cancelar edición</button>
+          <button id="clear-form" class="btn ghost" type="button">Limpiar formulario</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card panel">
+      <div class="test-top">
+        <h2 style="margin: 0">Banco de tweets</h2>
+        <button id="discard-draft" class="btn ghost small-btn" type="button">Descartar borrador local</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>#</th><th>ID</th><th>Autor</th><th>Texto</th><th>Etiquetas</th>
+              <th>Ref.</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tweet-rows"></tbody>
+        </table>
+      </div>
+      <p id="empty-list" class="empty" hidden>Todavía no hay tweets. Agregá el primero o importá un JSON.</p>
+    </section>
+  </main>
+  <footer class="site-footer">Los cambios quedan como borrador en este navegador hasta que descargues <code>tweets.json</code> y lo subas al repositorio.</footer>
+  <script type="module" src="./js/collector.js"></script>
+</body>
+</html>

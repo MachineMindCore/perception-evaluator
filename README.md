@@ -16,7 +16,7 @@ Webapp estática (HTML/CSS/JS, sin backend propio) para un estudio sobre **perce
 3. **Práctica** opcional (1 tweet de práctica; no se guarda).
 4. **Prueba**: `tweetsPerSession` tweets elegidos al azar sin repetición de un banco mayor, en orden aleatorio con semilla reproducible. Ahora está en **1 tweet** para iterar rápido; para el estudio final cambiarlo a 10 (o al valor que corresponda).
    - **Lectura**: se muestra el tweet y se mide el tiempo hasta «Ya lo leí» (`read_ms`, con pausa si la pestaña queda oculta).
-   - **Valoración**: sentimiento percibido (escala −3 a +3), acuerdo con la afirmación (Likert 1–5) y estimación opcional del tiempo de lectura en segundos.
+   - **Valoración**: sentimiento percibido (escala −3 a +3) y acuerdo con la afirmación (escala −2 a +2, con 0 = ni de acuerdo ni en desacuerdo). Ambas usan la misma fila de casillas; las categorías extremas van en negrita y la categoría central en gris.
 5. **Cierre**: la sesión queda en `localStorage` (recuperable si se recarga), en el archivo local del navegador (`results.html`) y, si configurás el endpoint, se envía a **Google Apps Script** (hoja de cálculo + JSON en Drive). Siempre se puede descargar en JSON y CSV.
 
 No hay login ni cuentas: cada sesión es un registro temporal con su `session_id` (UUID) y se conserva aunque el evaluado cierre el navegador (en ese mismo equipo).
@@ -42,8 +42,7 @@ Todo se ajusta en [`js/config.js`](./js/config.js):
 | `tweetsPerSession` | Cantidad de tweets por sesión (ahora **1** para iterar; 10 para el estudio final) |
 | `practice` | Activar/desactivar práctica y texto de la misma |
 | `demographics.minAge`, `maxAge` | Rango de edad admitido |
-| `scales.sentiment`, `scales.agreement` | Extremos de las escalas |
-| `scales.perceivedDuration` | Activar/desactivar y hacer obligatoria la estimación de tiempo |
+| `scales.sentiment`, `scales.agreement` | Extremos de las escalas (−3..+3 y −2..+2) |
 | `storage.endpointUrl` | URL `/exec` del Web App de Apps Script. Vacío = modo descarga |
 | `storage.secret` | Secreto opcional compartido con Apps Script |
 | `archiveLimit` | Máximo de sesiones guardadas en el navegador |
@@ -93,13 +92,12 @@ Cada elemento de `responses`:
 | `read_ms` | **Tiempo de lectura**: ms con la pestaña visible entre que el tweet se pinta y se pulsa «Ya lo leí» |
 | `hidden_ms` | ms con la pestaña oculta durante la lectura (se excluyen de `read_ms`) |
 | `answer_ms` | ms entre que aparecen las preguntas y se envía la valoración |
-| `sentiment` | Entero de −3 (muy negativo) a +3 (muy positivo); se muestra como fila de 7 opciones con los extremos en negrita |
-| `agreement` | Entero de 1 (muy en desacuerdo) a 5 (muy de acuerdo); misma fila de opciones que el sentimiento, con los extremos en negrita |
-| `perceived_duration_s` | Segundos estimados por el evaluado, o `null` si lo dejó vacío |
+| `sentiment` | Entero de −3 (muy negativo) a +3 (muy positivo); fila de 7 casillas, extremos en negrita y «Neutral» en gris |
+| `agreement` | Entero de −2 (muy en desacuerdo) a +2 (muy de acuerdo), con 0 = «Ni de acuerdo ni en desacuerdo»; fila de 5 casillas, extremos en negrita y centro en gris |
 
 ### Exportación CSV
 
-`results.html`, el botón «Descargar CSV» y el script de Apps Script producen una fila por respuesta (formato tidy) con: `session_id`, `started_at`, `completed_at`, `name`, `country`, `age`, `device_language`, `timezone`, `viewport`, `assignment_seed`, `pool_size`, `position`, `tweet_id`, `shown_at`, `read_ms`, `hidden_ms`, `read_done_at`, `answer_ms`, `answer_done_at`, `sentiment`, `agreement`, `perceived_duration_s`, `total_ms`, `test_ms`, `upload_status`, `upload_error`. El CSV lleva BOM UTF-8 para Excel.
+`results.html`, el botón «Descargar CSV» y el script de Apps Script producen una fila por respuesta (formato tidy) con: `session_id`, `started_at`, `completed_at`, `name`, `country`, `age`, `device_language`, `timezone`, `viewport`, `assignment_seed`, `pool_size`, `position`, `tweet_id`, `shown_at`, `read_ms`, `hidden_ms`, `read_done_at`, `answer_ms`, `answer_done_at`, `sentiment`, `agreement`, `total_ms`, `test_ms`, `upload_status`, `upload_error`. El CSV lleva BOM UTF-8 para Excel.
 
 Para unir respuestas con características de los tweets (etiquetas, sentimiento de referencia), cruzá por `tweet_id` con `data/tweets.json`.
 
@@ -112,6 +110,8 @@ Para unir respuestas con características de los tweets (etiquetas, sentimiento 
 ## Publicación en GitHub Pages
 
 El repo incluye `.github/workflows/pages.yml`: cada push a `main` publica la raíz del repo con Actions (Pages → Source: GitHub Actions). No subas datos de sesiones al repo (`.gitignore` bloquea `sesion_*.json`, `data/sessions/` y `data/raw/`).
+
+**Caché del navegador**: GitHub Pages cachea los archivos unos minutos. Para que los cambios de JS/CSS se vean de inmediato, los HTML e imports llevan un parámetro de versión (`?v=20270101b`). Cuando edites JS o CSS, subí ese valor en `index.html`, `collector.html`, `results.html` y en los imports de `js/app.js`, `js/collector.js` y `js/results.js` (o pedile a quien mantenga el repo que lo haga). Alternativa rápida para el evaluado: recarga forzada (Ctrl+F5).
 
 ## Notas metodológicas
 

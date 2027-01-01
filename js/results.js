@@ -1,7 +1,7 @@
 import {
   escapeHtml, formatDuration, getArchive, clearArchive, downloadFile,
   sessionsToCSV, sessionsToJSON, sessionToRows, rowsToCSV, safeFilePart,
-} from './store.js';
+} from './store.js?v=20270101b';
 
 const $ = (id) => document.getElementById(id);
 

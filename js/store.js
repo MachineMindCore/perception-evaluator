@@ -129,7 +129,7 @@ export function sessionToRows(session) {
       ...base,
       position: '', tweet_id: '', shown_at: '', read_done_at: '', read_ms: '',
       hidden_ms: '', answer_done_at: '', answer_ms: '', sentiment: '',
-      agreement: '', perceived_duration_s: '',
+      agreement: '',
     }];
   }
   return responses.map((r) => ({
@@ -144,7 +144,6 @@ export function sessionToRows(session) {
     answer_done_at: r.answer_done_at || '',
     sentiment: r.sentiment ?? '',
     agreement: r.agreement ?? '',
-    perceived_duration_s: r.perceived_duration_s ?? '',
   }));
 }
 

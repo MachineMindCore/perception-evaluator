@@ -11,10 +11,10 @@ Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweet
 | Idioma | Interfaz y banco demo en español | `js/config.js` / `data/tweets.json` |
 | Almacenamiento | Modo descarga JSON/CSV + archivo local por defecto; integración opcional con Google Apps Script (Sheet + JSON en Drive) | `CONFIG.storage` |
 | Sentimiento | Escala ordinal de 7 puntos: −3 (muy negativo) a +3 (muy positivo) | `CONFIG.scales.sentiment` |
-| Acuerdo | Likert de 5 puntos: 1 (muy en desacuerdo) a 5 (muy de acuerdo) | `CONFIG.scales.agreement` |
-| Percepción temporal | Tiempo objetivo de lectura (`read_ms`, pausado si la pestaña se oculta) + estimación subjetiva opcional en segundos | `CONFIG.scales.perceivedDuration` |
+| Acuerdo | Escala simétrica de 5 puntos: −2 (muy en desacuerdo) a +2 (muy de acuerdo), con 0 = «Ni de acuerdo ni en desacuerdo» | `CONFIG.scales.agreement` |
+| Percepción temporal | Tiempo objetivo de lectura (`read_ms`, pausado si la pestaña se oculta). Sin pregunta de estimación subjetiva | — |
 | Estímulos | 1 tweet al azar desde `data/tweets.json` por ahora (para iterar rápido); el objetivo del estudio es 10 tweets al azar sin repetición; semilla y selección guardadas siempre | `CONFIG.tweetsPerSession` |
-| Selectores de valoración | Sentimiento y acuerdo usan la misma fila de opciones (7 y 5 casillas); las categorías extremas se muestran en negrita debajo de cada escala | `js/app.js`, `assets/styles.css` |
+| Selectores de valoración | Sentimiento (−3..+3, 7 casillas) y acuerdo (−2..+2, 5 casillas) usan la misma fila de opciones; debajo, categoría extrema izquierda y derecha en negrita, y categoría central en gris («Neutral» / «Ni de acuerdo ni en desacuerdo») | `js/app.js`, `assets/styles.css` |
 | Práctica | 1 tweet de práctica antes de la prueba (no se guarda en `responses`) | `CONFIG.practice` |
 | Demografía | Nombre obligatorio, país en lista, edad entera 18–99 | `CONFIG.demographics` |
 | Recolección de tweets | Herramienta estática `collector.html` + banco demo de 24 tweets para reemplazar | `data/tweets.json` |
@@ -44,7 +44,8 @@ Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweet
 - Envío a endpoint simulado (POST `text/plain` → JSON `{ok:true}`): estado `ok` en sesión y archivo local; payload con 10 respuestas.
 - Sintaxis de `apps-script/Code.gs` validada en motor JS; la ejecución real en Google Apps Script queda sujeta a la cuenta del investigador.
 - Sitio publicado verificado por HTTPS (200 en app, recolector, resultados y `data/tweets.json`).
-- Iteración posterior verificada: `tweetsPerSession = 1` (práctica + 1 tweet real, etiquetas «1 tweet», botón «Finalizar»), asignación de 1 tweet, y escalas de sentimiento (7 casillas) y acuerdo (5 casillas) con el mismo componente visual y extremos en negrita (`Muy negativo`/`Muy positivo`, `Muy en desacuerdo`/`Muy de acuerdo`).
+- Iteración posterior verificada: `tweetsPerSession = 1` (práctica + 1 tweet real, etiquetas «1 tweet», botón «Finalizar»), asignación de 1 tweet, y escalas de sentimiento (7 casillas, −3..+3) y acuerdo (5 casillas, −2..+2) con el mismo componente visual, extremos en negrita (`Muy negativo`/`Muy positivo`, `Muy en desacuerdo`/`Muy de acuerdo`) y categoría central en gris (`Neutral`, `Ni de acuerdo ni en desacuerdo`). Se quitó la pregunta de estimación de tiempo; solo queda el tiempo objetivo de lectura.
+- Cache-busting: recursos JS/CSS referenciados con `?v=20270101b`; las sesiones en curso con una asignación incompatible con `tweetsPerSession` se descartan al recargar (las completadas quedan en el archivo local).
 
 ## Flujo de datos
 

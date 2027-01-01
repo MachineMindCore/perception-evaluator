@@ -39,10 +39,9 @@ export const CONFIG = {
   scales: {
     // Sentimiento percibido: escala de -3 (muy negativo) a +3 (muy positivo)
     sentiment: { min: -3, max: 3 },
-    // Acuerdo con la afirmación: 1 (muy en desacuerdo) a 5 (muy de acuerdo)
-    agreement: { min: 1, max: 5 },
-    // Estimación subjetiva del tiempo de lectura (opcional)
-    perceivedDuration: { enabled: true, required: false },
+    // Acuerdo con la afirmación: escala simétrica de -2 (muy en desacuerdo)
+    // a +2 (muy de acuerdo), con 0 = ni de acuerdo ni en desacuerdo
+    agreement: { min: -2, max: 2 },
   },
 
   storage: {

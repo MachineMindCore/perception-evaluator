@@ -1,5 +1,5 @@
-import { escapeHtml, downloadFile } from './store.js';
-import { CONFIG } from './config.js';
+import { escapeHtml, downloadFile } from './store.js?v=20270101b';
+import { CONFIG } from './config.js?v=20270101b';
 
 const DRAFT_KEY = 'pe.collector.v1';
 const MIN_ACTIVE = Number(CONFIG.tweetsPerSession) || 1;

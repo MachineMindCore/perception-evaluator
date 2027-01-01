@@ -35,7 +35,7 @@ const SESSION_HEADERS = [
 
 const RESPONSE_HEADERS = [
   'session_id', 'position', 'tweet_id', 'shown_at', 'read_done_at', 'read_ms', 'hidden_ms',
-  'answer_done_at', 'answer_ms', 'sentiment', 'agreement', 'perceived_duration_s', 'received_at',
+  'answer_done_at', 'answer_ms', 'sentiment', 'agreement', 'received_at',
 ];
 
 /** GET → comprobación rápida de que el Web App está publicado. */
@@ -199,7 +199,7 @@ function buildResponseRows_(p, receivedAt) {
   return list.map(function (r) {
     return [
       p.session_id, r.position, r.tweet_id, r.shown_at || '', r.read_done_at || '', r.read_ms, r.hidden_ms,
-      r.answer_done_at || '', r.answer_ms, r.sentiment, r.agreement, r.perceived_duration_s, receivedAt,
+      r.answer_done_at || '', r.answer_ms, r.sentiment, r.agreement, receivedAt,
     ];
   });
 }

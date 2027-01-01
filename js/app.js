@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js';
-import { COUNTRIES } from './countries.js';
+import { CONFIG } from './config.js?v=20270101b';
+import { COUNTRIES } from './countries.js?v=20270101b';
 import {
   uuid, escapeHtml, formatDuration,
   loadSession, saveSession, clearSession, archiveSession,
   sessionToRows, rowsToCSV, downloadFile, safeFilePart,
-} from './store.js';
+} from './store.js?v=20270101b';
 
 const app = document.getElementById('app');
 const TOTAL = CONFIG.tweetsPerSession ?? 10;
@@ -33,11 +33,11 @@ const SENTIMENT_LABELS = {
 };
 
 const AGREEMENT_LABELS = {
-  1: 'Muy en desacuerdo',
-  2: 'En desacuerdo',
-  3: 'Ni de acuerdo ni en desacuerdo',
-  4: 'De acuerdo',
-  5: 'Muy de acuerdo',
+  '-2': 'Muy en desacuerdo',
+  '-1': 'En desacuerdo',
+  '0': 'Ni de acuerdo ni en desacuerdo',
+  '1': 'De acuerdo',
+  '2': 'Muy de acuerdo',
 };
 
 // ---------- Helpers generales ----------
@@ -451,11 +451,12 @@ function buildAgreementScale() {
   const { min, max } = CONFIG.scales.agreement;
   const parts = [];
   for (let v = min; v <= max; v++) {
-    const label = AGREEMENT_LABELS[v] || String(v);
+    const label = AGREEMENT_LABELS[String(v)] || String(v);
+    const shown = v > 0 ? `+${v}` : String(v).replace('-', '−');
     parts.push(`
       <label class="scale-item">
         <input type="radio" name="agreement" value="${v}" aria-label="${escapeHtml(label)}" required>
-        <span aria-hidden="true">${v}</span>
+        <span aria-hidden="true">${shown}</span>
       </label>`);
   }
   return parts.join('');
@@ -469,9 +470,6 @@ function showRate() {
   const isPractice = ui.isPractice;
   const total = session.assignment ? session.assignment.tweet_ids.length : TOTAL;
   const isLast = !isPractice && ui.index + 1 >= total;
-  const perceived = CONFIG.scales.perceivedDuration || { enabled: false };
-  const mail = escapeHtml(CONFIG.study.contactEmail);
-  void mail;
 
   const top = isPractice
     ? '<div class="test-top"><span class="eyebrow">Práctica</span><span class="badge">No se guarda</span></div>'
@@ -489,7 +487,7 @@ function showRate() {
           <legend>¿Qué sentimiento transmite este tweet?</legend>
           <div class="scale-row">${buildSentimentScale()}</div>
           <div class="scale-legend" aria-hidden="true">
-            <span>Muy negativo</span><span>Muy positivo</span>
+            <span>Muy negativo</span><span class="legend-mid">Neutral</span><span>Muy positivo</span>
           </div>
         </fieldset>
 
@@ -497,15 +495,9 @@ function showRate() {
           <legend>¿Qué tan de acuerdo estás con la afirmación del tweet?</legend>
           <div class="scale-row">${buildAgreementScale()}</div>
           <div class="scale-legend" aria-hidden="true">
-            <span>Muy en desacuerdo</span><span>Muy de acuerdo</span>
+            <span>Muy en desacuerdo</span><span class="legend-mid">Ni de acuerdo ni en desacuerdo</span><span>Muy de acuerdo</span>
           </div>
         </fieldset>
-
-        ${perceived.enabled ? `
-        <label class="field field-inline">
-          <span>¿Cuánto creés que tardaste en leerlo? <em>(en segundos, opcional)</em></span>
-          <input id="perceived" name="perceived" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej.: 4">
-        </label>` : ''}
 
         <p class="form-error" id="rate-error" role="alert" hidden></p>
         <button type="submit" class="btn primary wide">${isLast ? 'Finalizar' : 'Siguiente'}</button>
@@ -540,20 +532,6 @@ function showRate() {
       return showFormError('rate-error', 'La respuesta de acuerdo no es válida.');
     }
 
-    let perceivedDuration = null;
-    if (perceived.enabled) {
-      const raw = String(fd.get('perceived') ?? '').trim().replace(',', '.');
-      if (raw !== '') {
-        const value = Number(raw);
-        if (!Number.isFinite(value) || value < 0) {
-          return showFormError('rate-error', 'El tiempo estimado debe ser un número mayor o igual a 0.');
-        }
-        perceivedDuration = Math.round(value * 10) / 10;
-      } else if (perceived.required) {
-        return showFormError('rate-error', 'Por favor indicá cuánto creés que tardaste en leerlo.');
-      }
-    }
-
     showFormError('rate-error', '');
     const answerDoneAt = nowIso();
     const answerMs = Math.max(0, Math.round(performance.now() - answerStart));
@@ -584,7 +562,6 @@ function showRate() {
       answer_ms: answerMs,
       sentiment,
       agreement,
-      perceived_duration_s: perceivedDuration,
     });
     saveSession(session);
 
@@ -746,9 +723,25 @@ async function uploadPending() {
 
 // ---------- Arranque ----------
 
+function isIncompatibleInProgress(s) {
+  if (!s || s.status === 'completed' || !s.assignment) return false;
+  const a = s.assignment;
+  return a.tweets_per_session !== TOTAL
+    || !Array.isArray(a.tweet_ids)
+    || a.tweet_ids.length !== TOTAL;
+}
+
 async function boot() {
   session = loadSession();
   await loadPool();
+
+  // Si cambió la configuración de la prueba (p. ej. tweetsPerSession) y había una
+  // sesión en curso con otra asignación, se descarta para no mezclar condiciones.
+  // Las sesiones completadas quedan en el archivo local.
+  if (isIncompatibleInProgress(session)) {
+    session = null;
+    clearSession();
+  }
 
   if (session && session.status === 'completed') {
     showComplete();

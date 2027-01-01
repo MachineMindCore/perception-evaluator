@@ -28,7 +28,21 @@ Herramienta estática en GitHub Pages para evaluar lectores expuestos a 10 tweet
 - [x] **Fase 4 · Backend opcional**: `apps-script/Code.gs` (Sheet `sesiones` + `respuestas`, JSON en Drive, idempotencia, lock, sanitización) y guía de despliegue.
 - [x] **Fase 5 · Documentación**: README con diccionario de datos, notas metodológicas, privacidad y publicación.
 - [x] **Fase 6 · Publicación**: workflow de GitHub Pages, repo creado y publicado, verificación de la URL.
+  - Repo: https://github.com/MachineMindCore/perception-evaluator
+  - App: https://machinemindcore.github.io/perception-evaluator/
+  - Recolector: https://machinemindcore.github.io/perception-evaluator/collector.html
+  - Resultados locales: https://machinemindcore.github.io/perception-evaluator/results.html
 - [ ] **Pendiente del investigador**: reemplazar los tweets demo por reales con el recolector, configurar `contactEmail`, consentimiento definitivo, endpoint de Apps Script (opcional) y hacer una prueba piloto.
+
+## Verificación realizada
+
+- Flujo completo en navegador (consentimiento → demografía → práctica → 10 tweets → cierre) con asignación aleatoria de 10 de 24 y respuestas registradas.
+- Reanudación tras recargar a mitad de la prueba conservando las respuestas previas.
+- Exportación CSV/JSON desde `results.html`: 10 filas, 26 columnas, BOM UTF-8 y nombres con tildes correctos.
+- Recolector: carga del banco, alta de tweet, validación de texto obligatorio, detección de ID duplicado y descarga de `tweets.json`.
+- Envío a endpoint simulado (POST `text/plain` → JSON `{ok:true}`): estado `ok` en sesión y archivo local; payload con 10 respuestas.
+- Sintaxis de `apps-script/Code.gs` validada en motor JS; la ejecución real en Google Apps Script queda sujeta a la cuenta del investigador.
+- Sitio publicado verificado por HTTPS (200 en app, recolector, resultados y `data/tweets.json`).
 
 ## Flujo de datos
 
